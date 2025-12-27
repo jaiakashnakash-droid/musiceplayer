@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tamil Music Player UI</title>
+
+<style>
+body{
+  background:#000;
+  color:#fff;
+  font-family:Arial;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  height:100vh;
+  flex-direction:column;
+}
+.player-container{
+  background:#111;
+  width:320px;
+  padding:20px;
+  border-radius:15px;
+  text-align:center;
+}
+.cover-art img{
+  width:150px;
+  height:150px;
+  border-radius:10px;
+  object-fit:cover;
+}
+.song-title{color:#7dd3fc;font-size:18px;}
+.artist-name{color:#fca5a5;}
+.controls{
+  display:flex;
+  justify-content:space-around;
+  margin:15px 0;
+}
+button{
+  background:none;
+  border:none;
+  color:white;
+  font-size:22px;
+  cursor:pointer;
+}
+input[type=range]{width:100%;}
+
+.playlist{
+  margin-top:15px;
+  text-align:left;
+  max-height:200px;
+  overflow-y:auto;
+}
+.playlist div{
+  padding:6px;
+  cursor:pointer;
+  border-bottom:1px solid #222;
+}
+.playlist div.active{
+  color:#7dd3fc;
+  font-weight:bold;
+  background:#222;
+}
+</style>
+</head>
+
+<body>
+
+<div class="player-container">
+  <div class="cover-art">
+    <img id="cover" src="https://images.unsplash.com/photo-1611346586881-652288b67363?w=150&h=150&fit=crop&crop=face">
+  </div>
+
+  <p class="song-title" id="title"></p>
+  <p class="artist-name" id="artist"></p>
+
+  <div class="controls">
+    <button id="prev">⏮</button>
+    <button id="play">▶</button>
+    <button id="next">⏭</button>
+  </div>
+
+  <input type="range" id="progress" value="0" min="0" max="100" step="1">
+
+  🔊 <input type="range" id="volume" value="100" min="0" max="100" step="1">
+
+  <div class="playlist" id="playlist"></div>
+
+  <audio id="audio" preload="metadata"></audio>
+</div>
+
+<script>
+const songs = [
+  { title:"Kanimaa", artist:"Santhosh Narayanan", src:"https://www.soundjay.com/misc/sounds/bell-ringing-05.wav", cover:"https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=150&h=150&fit=crop" },
+  { title:"Jinguchaa", artist:"Thug Life", src:"https://www.soundjay.com/misc/sounds/bell-ringing-05.wav", cover:"https://images.unsplash.com/photo-1426603326824-5d93152e5c81?w=150&h=150&fit=crop" },
+  { title:"Hayodi", artist:"Anirudh", src:"https://www.soundjay.com/misc/sounds/bell-ringing-05.wav", cover:"https://images.unsplash.com/photo-1462331940025-496dfbfc7564?w=150&h=150&fit=crop" },
+  { title:"Nee Partha", artist:"Unnikrishnan", src:"https://www.soundjay.com/misc/sounds/bell-ringing-05.wav", cover:"https://images.unsplash.com/photo-1516589178581-6cd7833ae3b7?w=150&h=150&fit=crop" },
+  { title:"Vazhithunaiye", artist:"Sid Sriram", src:"https://www.soundjay.com/misc/sounds/bell-ringing-05.wav", cover:"https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=150&h=150&fit=crop" }
+];
+
+let index = 0;
+let isPlaying = false;
+
+const audio = document.getElementById("audio");
+const title = document.getElementById("title");
+const artist = document.getElementById("artist");
+const cover = document.getElementById("cover");
+const playBtn = document.getElementById("play");
+const progress = document.getElementById("progress");
+const volume = document.getElementById("volume");
+const playlist = document.getElementById("playlist");
+
+function loadSong(i){
+  title.textContent = songs[i].title;
+  artist.textContent = songs[i].artist;
+  cover.src = songs[i].cover;
+  audio.src = songs[i].src;
+
+  document.querySelectorAll(".playlist div").forEach((el,idx)=>{
+    el.classList.toggle("active", idx===i);
+  });
+}
+
+songs.forEach((song,i)=>{
+  const div = document.createElement("div");
+  div.textContent = `${song.title} - ${song.artist}`;
+  div.onclick = ()=>{
+    index=i;
+    loadSong(index);
+    audio.play();
+    playBtn.textContent="⏸";
+    isPlaying=true;
+  };
+  playlist.appendChild(div);
+});
+
+loadSong(index);
+
+playBtn.onclick = ()=>{
+  if(isPlaying){
+    audio.pause();
+    playBtn.textContent="▶";
+  }else{
+    audio.play();
+    playBtn.textContent="⏸";
+  }
+  isPlaying=!isPlaying;
+};
+
+document.getElementById("next").onclick=()=>{
+  index=(index+1)%songs.length;
+  loadSong(index);
+  audio.play();
+  playBtn.textContent="⏸";
+  isPlaying=true;
+};
+
+document.getElementById("prev").onclick=()=>{
+  index=(index-1+songs.length)%songs.length;
+  loadSong(index);
+  audio.play();
+  playBtn.textContent="⏸";
+  isPlaying=true;
+};
+
+audio.ontimeupdate=()=>{
+  if(audio.duration){
+    progress.value=(audio.currentTime/audio.duration)*100;
+  }
+};
+
+progress.oninput=()=>{
+  if(audio.duration){
+    audio.currentTime=(progress.value/100)*audio.duration;
+  }
+};
+
+volume.oninput=()=>{
+  audio.volume=volume.value/100;
+};
+
+audio.onended=()=>{
+  document.getElementById("next").click();
+};
+</script>
+
+</body>
+</html>
